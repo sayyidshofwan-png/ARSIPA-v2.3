@@ -107,7 +107,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .form-group input:focus, .form-group select:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(232,140,44,0.15); }
 .form-group select option { background:#ffffff; color:var(--text); }
 .form-actions { display:flex; gap:12px; justify-content:flex-end; margin-top:24px; }
-/* ===== PREVIEW MODAL ===== */
 .preview-modal { max-width:640px; padding:0; overflow:hidden; display:flex; flex-direction:column; }
 .pv-head { display:flex; justify-content:space-between; align-items:flex-start; padding:20px 24px; border-bottom:1px solid var(--border); background:var(--card); }
 .pv-head h3 { margin:0; font-size:18px; color:var(--text); }
@@ -296,7 +295,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   </div>
 </div>
 
-<!-- MODAL PREVIEW -->
 <div class="modal-overlay" id="previewModal"><div class="modal preview-modal">
   <div class="pv-head">
     <div><h3 id="pvTitle">—</h3><p class="pv-meta" id="pvMeta">—</p></div>
@@ -305,7 +303,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
   <div class="pv-body" id="pvBody"></div>
 </div></div>
 
-<!-- MODALS -->
 <div class="modal-overlay" id="uploadModal"><div class="modal">
   <h3>📤 Unggah Dokumen Baru</h3>
   <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
@@ -375,7 +372,6 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 <div class="toast-container" id="toastContainer"></div>
 
 <script>
-/* ================= STORAGE LAYER ================= */
 let db = null, storeMode = 'idb';
 const memData = { documents: [], folders: [], categories: [] };
 const memSeq = { documents: 0, folders: 0, categories: 0 };
@@ -434,11 +430,9 @@ function updateModeLabel(){
   el.style.color = storeMode==='idb' ? 'var(--success)' : 'var(--warning)';
 }
 
-/* ================= STATE ================= */
 let documents=[], folders=[], categories=[];
 let currentView='table', currentFolderFilter='', locked=true, autoLockTimer=null, pinInput='', selectedFiles=[];
 
-/* ================= PIN & LOCK ================= */
 function initPin(){ if(!safeKV.getItem('arsipa_pin')) safeKV.setItem('arsipa_pin','1234'); showPinScreen(); }
 function showPinScreen(){ locked=true; document.getElementById('pinScreen').classList.remove('hidden'); pinInput=''; updatePinDots(); }
 function updatePinDots(){ const d=document.getElementById('pinDots'); d.innerHTML=''; for(let i=0;i<4;i++){ const dot=document.createElement('div'); dot.className='pin-dot'+(i<pinInput.length?' filled':''); d.appendChild(dot);} }
@@ -459,7 +453,6 @@ function startAutoLock(){ clearTimeout(autoLockTimer); autoLockTimer=setTimeout(
 document.addEventListener('click',()=>{ if(!locked) startAutoLock(); });
 document.getElementById('pinPad').addEventListener('click',(e)=>{ const b=e.target.closest('.pin-btn'); if(b) handlePinInput(b.dataset.num); });
 
-/* ================= NAVIGATION ================= */
 function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('sidebarOverlay').classList.toggle('show'); }
 function closeSidebar(){ document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarOverlay').classList.remove('show'); }
 function switchPage(page){
@@ -473,7 +466,6 @@ function switchPage(page){
   closeSidebar(); renderAll();
 }
 
-/* ================= RENDER ================= */
 function renderAll(){ renderStats(); renderFolders(); renderDocuments(); renderFavorites(); renderSidebarCategories(); updateStorage(); populateFolderSelects(); populateCategorySelects(); }
 function renderStats(){
   document.getElementById('statDocs').textContent=documents.length;
@@ -570,7 +562,6 @@ function renderSidebarCategories(){
 }
 function setView(v){ currentView=v; document.querySelectorAll('.view-btn').forEach(b=>b.classList.toggle('active',b.dataset.view===v)); renderDocuments(); }
 
-/* ================= FOLDER ================= */
 async function addFolder(){
   const name=document.getElementById('folderName').value.trim();
   if(!name){ showToast('Nama folder tidak boleh kosong!','error'); return; }
@@ -605,7 +596,6 @@ function editFolder(id){
   openModal('addFolderModal');
 }
 
-/* ================= UPLOAD & SIMPAN ================= */
 function handleFileSelect(ev){
   const files=Array.from(ev.target.files||[]);
   ev.target.value='';
@@ -676,7 +666,6 @@ function resetUploadForm(){
 async function deleteDoc(id){ if(!confirm('Hapus dokumen ini?')) return; await storeDel('documents',id); documents=documents.filter(d=>d.id!==id); showToast('🗑️ Dokumen dihapus','success'); renderAll(); }
 async function toggleFav(id){ const d=documents.find(x=>x.id===id); if(d){ d.favorite=!d.favorite; await storePut('documents',d); renderAll(); } }
 
-/* ================= 👁️ LIHAT (PREVIEW) ================= */
 function openFile(id){
   const d=documents.find(x=>x.id===id);
   if(!d){ showToast('❌ Dokumen tidak ditemukan!','error'); return; }
@@ -713,7 +702,6 @@ function openFile(id){
   openModal('previewModal');
 }
 
-/* ================= 📤 BAGIKAN (WEB SHARE API) ================= */
 async function shareFile(id){
   const d=documents.find(x=>x.id===id);
   if(!d||!d.fileData){ showToast('❌ File tidak ditemukan!','error'); return; }
@@ -732,7 +720,6 @@ async function shareFile(id){
   }
 }
 
-/* ================= ⬇️ UNDUH (FALLBACK) ================= */
 function downloadFile(id){
   const d=documents.find(x=>x.id===id);
   if(!d||!d.fileData){ showToast('❌ File tidak ditemukan!','error'); return; }
@@ -772,7 +759,6 @@ async function updateDocument(){
   showToast('✏️ Dokumen diperbarui!','success'); renderAll();
 }
 
-/* ================= KATEGORI ================= */
 async function addCategory(){
   const name=document.getElementById('catName').value.trim();
   if(!name){ showToast('Nama kategori tidak boleh kosong!','error'); return; }
@@ -784,7 +770,6 @@ async function addCategory(){
 }
 function filterByCategory(name){ document.getElementById('searchInput').value=name; switchPage('documents'); document.getElementById('searchInput').value=name; renderDocuments(); }
 
-/* ================= BACKUP ================= */
 async function exportData(){
   showToast('📦 Mempersiapkan backup...','success');
   const data={ version:2, exportedAt:new Date().toISOString(), folders, categories,
@@ -821,7 +806,6 @@ async function changePin(){
   showToast('🔑 PIN berhasil diubah!','success');
 }
 
-/* ================= UTIL ================= */
 function formatSize(b){ if(!b) return '0 KB'; const mb=b/(1024*1024); if(mb<1) return (b/1024).toFixed(0)+' KB'; if(mb<1024) return mb.toFixed(1)+' MB'; return (mb/1024).toFixed(2)+' GB'; }
 function updateStorage(){ const t=documents.reduce((s,d)=>s+(d.fileSize||0),0); const max=15*1024*1024*1024; document.getElementById('storageFill').style.width=Math.min(t/max*100,100)+'%'; document.getElementById('storageText').textContent=formatSize(t)+' / 15 GB'; }
 function getFolderName(id){ if(!id) return '—'; const f=folders.find(x=>x.id===id); return f?f.name:'—'; }
@@ -847,7 +831,6 @@ function populateCategorySelects(){
   });
 }
 
-/* ================= INIT ================= */
 async function init(){
   try { await openIDB(); storeMode='idb'; }
   catch(e){ storeMode='ls'; try { safeKV.setItem('_t','1'); safeKV.removeItem('_t'); } catch(e2){ storeMode='mem'; } }
